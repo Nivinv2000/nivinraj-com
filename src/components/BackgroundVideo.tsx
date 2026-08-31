@@ -25,7 +25,10 @@ export const BackgroundVideo: React.FC<BackgroundVideoProps> = ({
   const pendingTimeRef = useRef<number | null>(null);
   const scrubFrameRef = useRef<number>(0);
   const resetFrameRef = useRef<number>(0);
+  const touchStartRef = useRef({ x: 0, y: 0 });
+  const touchGestureRef = useRef<'scrub' | 'navigate' | null>(null);
   const [videoAvailable, setVideoAvailable] = useState(true);
+  const [videoReady, setVideoReady] = useState(false);
 
   const setPositionFromClientX = useCallback((clientX: number) => {
     targetPositionRef.current = Math.max(0, Math.min(1, clientX / window.innerWidth));
@@ -108,14 +111,27 @@ export const BackgroundVideo: React.FC<BackgroundVideoProps> = ({
     const handleTouchStart = (event: TouchEvent) => {
       if (event.touches.length !== 1) return;
       cancelAnimationFrame(resetFrameRef.current);
+      touchStartRef.current = { x: event.touches[0].clientX, y: event.touches[0].clientY };
+      touchGestureRef.current = null;
       setPositionFromClientX(event.touches[0].clientX);
     };
     const handleTouchMove = (event: TouchEvent) => {
       if (event.touches.length !== 1) return;
-      event.preventDefault();
-      setPositionFromClientX(event.touches[0].clientX);
+      const touch = event.touches[0];
+      const deltaX = Math.abs(touch.clientX - touchStartRef.current.x);
+      const deltaY = Math.abs(touch.clientY - touchStartRef.current.y);
+      if (touchGestureRef.current === null && deltaX + deltaY > 10) {
+        touchGestureRef.current = deltaX > deltaY ? 'scrub' : 'navigate';
+      }
+      if (touchGestureRef.current === 'scrub') {
+        event.preventDefault();
+        setPositionFromClientX(touch.clientX);
+      }
     };
-    const handleTouchEnd = () => resetToDefault();
+    const handleTouchEnd = () => {
+      if (touchGestureRef.current === 'scrub') resetToDefault();
+      touchGestureRef.current = null;
+    };
 
     window.addEventListener('touchstart', handleTouchStart, { passive: true });
     window.addEventListener('touchmove', handleTouchMove, { passive: false });
@@ -152,6 +168,12 @@ export const BackgroundVideo: React.FC<BackgroundVideoProps> = ({
       }`}
       style={{ backgroundColor: HERO_BG_COLOR }}
     >
+      <img
+        src={BACKGROUND_POSTER_SRC}
+        alt=""
+        aria-hidden="true"
+        className="absolute -inset-px h-[calc(100%+2px)] w-[calc(100%+2px)] scale-[1.065] object-cover"
+      />
       {videoAvailable && (
         <video
           ref={videoRef}
@@ -161,9 +183,10 @@ export const BackgroundVideo: React.FC<BackgroundVideoProps> = ({
           playsInline
           preload="auto"
           onLoadedMetadata={handleLoadedMetadata}
+          onLoadedData={() => setVideoReady(true)}
           onSeeked={handleSeeked}
           onError={() => setVideoAvailable(false)}
-          className="absolute -inset-px h-[calc(100%+2px)] w-[calc(100%+2px)] scale-[1.065] object-cover opacity-100"
+          className={`absolute -inset-px h-[calc(100%+2px)] w-[calc(100%+2px)] scale-[1.065] object-cover transition-opacity duration-200 ${videoReady ? 'opacity-100' : 'opacity-0'}`}
         />
       )}
 

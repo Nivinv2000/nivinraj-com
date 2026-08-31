@@ -266,8 +266,6 @@ export const HorizontalCanvas: React.FC<HorizontalCanvasProps> = ({
 
     const handleTouchStart = (e: TouchEvent) => {
       if (e.target instanceof Element && e.target.closest('input, textarea, select, video, [data-native-scroll]')) return;
-      // On the hero, horizontal touch belongs to the background-video scrubber.
-      if (currentXRef.current < window.innerWidth * 0.12) return;
       if (e.touches.length > 0) {
         touchStartX = e.touches[0].clientX;
         touchStartY = e.touches[0].clientY;
@@ -276,7 +274,6 @@ export const HorizontalCanvas: React.FC<HorizontalCanvasProps> = ({
 
     const handleTouchMove = (e: TouchEvent) => {
       if (e.target instanceof Element && e.target.closest('input, textarea, select, video, [data-native-scroll]')) return;
-      if (currentXRef.current < window.innerWidth * 0.12) return;
       if (e.touches.length > 0) {
         const touchCurrentX = e.touches[0].clientX;
         const touchCurrentY = e.touches[0].clientY;
