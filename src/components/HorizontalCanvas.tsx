@@ -339,7 +339,21 @@ export const HorizontalCanvas: React.FC<HorizontalCanvasProps> = ({
 
   const handleFormSubmit = (e: React.FormEvent) => {
     e.preventDefault();
-    setFormSubmitted(true);
+
+    const subject = encodeURIComponent(`Project inquiry from ${formData.name}`);
+    const body = encodeURIComponent([
+      `Name: ${formData.name}`,
+      `Email: ${formData.email}`,
+      `Project type: ${formData.projectType}`,
+      `Budget: ${formData.budget || 'Not specified'}`,
+      '',
+      'Project vision & timeline:',
+      formData.message || 'Not specified',
+    ].join('\n'));
+
+    // A static Vite site has no server to receive submissions. Open a real email
+    // draft instead of falsely claiming an inquiry was delivered.
+    window.location.href = `mailto:${EMAIL_ADDRESS}?subject=${subject}&body=${body}`;
   };
 
   return (
