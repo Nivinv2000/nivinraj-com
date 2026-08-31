@@ -1,6 +1,7 @@
 import React, { useCallback, useEffect, useRef, useState } from 'react';
 
 const BACKGROUND_VIDEO_SRC = '/videos/hero-background-scrub.mp4';
+const BACKGROUND_POSTER_SRC = '/videos/hero-background-poster.jpg';
 const HERO_BG_COLOR = '#bd0016';
 const DEFAULT_POSITION = 0.45;
 const MIN_TIME = 0.35;
@@ -155,6 +156,7 @@ export const BackgroundVideo: React.FC<BackgroundVideoProps> = ({
         <video
           ref={videoRef}
           src={BACKGROUND_VIDEO_SRC}
+          poster={BACKGROUND_POSTER_SRC}
           muted
           playsInline
           preload="auto"
