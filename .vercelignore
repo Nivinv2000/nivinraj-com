@@ -1,0 +1,9 @@
+node_modules
+.git
+.gitignore
+qa-output
+test-results
+dist
+scripts
+public/videos/hero-background.mp4
+public/videos/hero-background-asymmetric-bak.mp4
