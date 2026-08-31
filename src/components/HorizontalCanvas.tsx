@@ -353,7 +353,8 @@ export const HorizontalCanvas: React.FC<HorizontalCanvasProps> = ({
           project_vision_and_timeline: formData.message || 'Not specified',
         }),
       });
-      if (!response.ok) throw new Error('Inquiry delivery failed');
+      const result: { success?: string | boolean } = await response.json();
+      if (!response.ok || result.success !== 'true') throw new Error('Inquiry delivery failed');
       setFormStatus('success');
     } catch {
       setFormStatus('error');
