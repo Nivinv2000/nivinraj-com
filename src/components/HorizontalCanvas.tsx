@@ -177,7 +177,7 @@ export const HorizontalCanvas: React.FC<HorizontalCanvasProps> = ({
   }, [selectedVideo, onModalOpenChange]);
 
   // Form State
-  const [formSubmitted, setFormSubmitted] = useState<boolean>(false);
+  const [formStatus, setFormStatus] = useState<'idle' | 'submitting' | 'success' | 'error'>('idle');
   const [formData, setFormData] = useState({
     name: '',
     email: '',
@@ -337,23 +337,27 @@ export const HorizontalCanvas: React.FC<HorizontalCanvasProps> = ({
     (window as any).__scrollHorizontalTo = scrollToSlide;
   }, []);
 
-  const handleFormSubmit = (e: React.FormEvent) => {
+  const handleFormSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
-
-    const subject = encodeURIComponent(`Project inquiry from ${formData.name}`);
-    const body = encodeURIComponent([
-      `Name: ${formData.name}`,
-      `Email: ${formData.email}`,
-      `Project type: ${formData.projectType}`,
-      `Budget: ${formData.budget || 'Not specified'}`,
-      '',
-      'Project vision & timeline:',
-      formData.message || 'Not specified',
-    ].join('\n'));
-
-    // A static Vite site has no server to receive submissions. Open a real email
-    // draft instead of falsely claiming an inquiry was delivered.
-    window.location.href = `mailto:${EMAIL_ADDRESS}?subject=${subject}&body=${body}`;
+    setFormStatus('submitting');
+    try {
+      const response = await fetch(`https://formsubmit.co/ajax/${EMAIL_ADDRESS}`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json', Accept: 'application/json' },
+        body: JSON.stringify({
+          _subject: `New website inquiry — ${formData.name}`,
+          name: formData.name,
+          email: formData.email,
+          project_type: formData.projectType,
+          budget: formData.budget || 'Not specified',
+          project_vision_and_timeline: formData.message || 'Not specified',
+        }),
+      });
+      if (!response.ok) throw new Error('Inquiry delivery failed');
+      setFormStatus('success');
+    } catch {
+      setFormStatus('error');
+    }
   };
 
   return (
@@ -542,27 +546,11 @@ export const HorizontalCanvas: React.FC<HorizontalCanvasProps> = ({
                       <span className="underline underline-offset-2">{EMAIL_ADDRESS}</span>
                     </a>
 
-                    {/* Instagram Link (Placeholder) */}
-                    <a
-                      href="https://instagram.com/nivin.edits"
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      className="flex items-center gap-2 text-white/90 hover:text-white transition-colors"
-                    >
-                      <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-                        <rect x="2" y="2" width="20" height="20" rx="5" ry="5"></rect>
-                        <path d="M16 11.37A4 4 0 1 1 12.63 8 4 4 0 0 1 16 11.37z"></path>
-                        <line x1="17.5" y1="6.5" x2="17.51" y2="6.5"></line>
-                      </svg>
-                      <span>@nivin.edits</span>
-                      <span className="text-[9px] uppercase tracking-wider bg-amber-500/20 text-amber-300 border border-amber-500/40 px-1 py-0.5 rounded font-mono">
-                        PLACEHOLDER
-                      </span>
-                    </a>
+
                   </div>
 
                   {/* Form */}
-                  {formSubmitted ? (
+                  {formStatus === 'success' ? (
                     <div className="text-center py-8 space-y-3">
                       <div className="w-10 h-10 rounded-full bg-emerald-950 text-emerald-400 mx-auto flex items-center justify-center border border-emerald-500/30">
                         ✓
@@ -571,11 +559,11 @@ export const HorizontalCanvas: React.FC<HorizontalCanvasProps> = ({
                         Message Received
                       </h3>
                       <p className="text-xs text-white/60 max-w-xs mx-auto">
-                        I'll review this and get back to you within 24 hours.
+                        Your inquiry has been sent. I'll get back to you within 24 hours.
                       </p>
                       <button
                         type="button"
-                        onClick={() => setFormSubmitted(false)}
+                        onClick={() => setFormStatus('idle')}
                         className="px-3 py-1.5 border border-white/20 text-xs uppercase hover:bg-white hover:text-black transition-colors cursor-pointer"
                       >
                         Send Another
@@ -659,10 +647,14 @@ export const HorizontalCanvas: React.FC<HorizontalCanvasProps> = ({
 
                       <button
                         type="submit"
+                        disabled={formStatus === 'submitting'}
                         className="w-full py-2.5 bg-white text-black text-xs font-semibold uppercase tracking-wider hover:bg-black hover:text-white border border-white transition-all cursor-pointer"
                       >
-                        SEND INQUIRY →
+                        {formStatus === 'submitting' ? 'SENDING…' : 'SEND INQUIRY →'}
                       </button>
+                      {formStatus === 'error' && (
+                        <p className="text-xs text-red-200">Couldn’t send this inquiry. Please email {EMAIL_ADDRESS} directly.</p>
+                      )}
                     </form>
                   )}
                 </div>

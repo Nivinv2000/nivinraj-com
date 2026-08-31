@@ -44,9 +44,7 @@ export const Navbar: React.FC<NavbarProps> = ({ isVisible = true }) => {
           </button>
         </div>
 
-        <div className="hidden md:block font-mono text-[10px] uppercase tracking-[0.16em] text-white/70">
-          Selected films / 2025
-        </div>
+        <div aria-hidden="true" />
 
         {/* Mobile Hamburger Button */}
         <button
